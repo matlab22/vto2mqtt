@@ -445,6 +445,25 @@
 				<div class="lb_flex-item-spacer"></div>
 			</div>
 
+			<div class="lb_flex-container MQTT ui-state-disabled">
+				<div class="lb_flex-item-label">
+					<label class="control-label" for="ExporterPort">
+						<TMPL_VAR MQTT.LABEL_EXPORTERPORT>
+					</label>
+				</div>
+				<div class="lb_flex-item-spacer"></div>
+				<div class="lb_flex-item">
+					<input width="100%" value="" id="ExporterPort" name="ExporterPort" type="text" class="textfield"
+						data-validation-rule="special:number-min-max-value:1:65535"
+						data-validation-error-msg="<TMPL_VAR MQTT.MSG_VALINVALID_EXPORTERPORT>">
+				</div>
+				<div class="lb_flex-item-spacer"></div>
+				<div class="lb_flex-item-help hint">
+					<TMPL_VAR MQTT.HINT_EXPORTERPORT>
+				</div>
+				<div class="lb_flex-item-spacer"></div>
+			</div>
+
 			<TMPL_IF MQTTGATEWAY_INSTALLED>
 				<div class="lb_flex-container MQTT ui-state-disabled">
 					<div class="lb_flex-item-label">
@@ -578,6 +597,7 @@
 			// Validation
 			validate_enable('#MQTTId');
 			validate_enable('#MQTTTopic');
+			validate_enable('#ExporterPort');
 			validate_enable('#BrokerServer');
 			validate_enable('#BrokerPort');
 		</script>
@@ -710,6 +730,7 @@
 				ajax: 'savemqtt',
 				mqttid: $('#MQTTId').val(),
 				topic: $('#MQTTTopic').val(),
+				exporterport: $('#ExporterPort').val(),
 				usemqttgateway: $('#MQTTUseMQTTGateway').is(":checked"),
 				broker: $('#BrokerServer').val(),
 				brokerport: $('#BrokerPort').val(),
@@ -726,6 +747,10 @@
 				console.log("savemqtt Success: ", data);
 				if (data.secpinerror) {
 					securePINwrong();
+					return;
+				}
+				if (data.error) {
+					$("#mqtt_hint").attr("style", "color:red").text("<TMPL_VAR MQTT.MSG_VALINVALID_EXPORTERPORT>");
 					return;
 				}
 				$("#mqtt_hint").attr("style", "color:green").html("<TMPL_VAR MQTT.HINT_SAVE_OK>");
@@ -977,6 +1002,8 @@
 						} else {
 							$("#MQTTTopic").val('DahuaVTO');
 						}
+						var logger = data.mqttConfigData.logger;
+						$("#ExporterPort").val((logger && logger.EXPORTER_PORT) || '9563');
 						if (data.usemqttgateway === "true" || data.usemqttgateway === "1") {
 							$("#MQTTUseMQTTGateway").prop('checked', true).checkboxradio("refresh");
 						} else {
