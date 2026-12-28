@@ -362,6 +362,11 @@ sub savemqtt
 	my $jsonobj = LoxBerry::JSON->new();
 	my $mqttplugindata = LoxBerry::System::plugindata("mqttgateway");
 	my $cfg = $jsonobj->open(filename => $CFGFILE);
+	my $exporterport = $q->{exporterport} // $cfg->{mqttConfigData}->{logger}->{EXPORTER_PORT} // '9563';
+	if ($exporterport !~ /\A[0-9]{1,5}\z/ || $exporterport < 1 || $exporterport > 65535) {
+		return "Invalid exporter port";
+	}
+	$cfg->{mqttConfigData}->{logger}->{EXPORTER_PORT} = "$exporterport";
 	$cfg->{mqttConfigData}->{client}->{id} = $q->{mqttid};
 	$cfg->{mqttConfigData}->{client}->{topic_prefix} = $q->{topic};
 	$cfg->{mqttConfigData}->{client}->{topic_prefix} = $q->{topic};
